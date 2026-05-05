@@ -1,0 +1,131 @@
+import {
+  Box,
+  FormControlLabel,
+  Paper,
+  Radio,
+  Stack,
+  Typography,
+} from "@mui/material";
+
+import { Icon } from "../../../components/ui/Icon";
+import type { getPaymentMethods } from "../api";
+
+type PaymentMethod = Awaited<ReturnType<typeof getPaymentMethods>>[number];
+
+type CheckoutPaymentMethodItemProps = {
+  method: PaymentMethod;
+  active: boolean;
+  onSelectMethod: (methodId: number) => void;
+};
+
+export function CheckoutPaymentMethodItem({
+  method,
+  active,
+  onSelectMethod,
+}: CheckoutPaymentMethodItemProps) {
+  return (
+    <Paper
+      component="label"
+      elevation={0}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 1.5,
+        minHeight: { xs: 48, md: 64 },
+        px: { xs: 1.5, md: 1.5 },
+        py: { xs: 1, md: 1.5 },
+        borderRadius: 4,
+        cursor: "pointer",
+        border: "1px solid",
+        borderColor: active ? "var(--sr-primary)" : "var(--sr-variant)",
+        bgcolor: active
+          ? "color-mix(in srgb, var(--sr-primary-container) 10%, transparent)"
+          : "rgba(255,255,255,0.6)",
+        transform: active ? "scale(1.01)" : "scale(1)",
+        boxShadow: active ? "0 14px 34px -30px rgba(0,0,0,0.55)" : "none",
+        transition:
+          "background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease",
+        "&:hover": {
+          bgcolor: active
+            ? "color-mix(in srgb, var(--sr-primary-container) 10%, transparent)"
+            : "var(--sr-container-low)",
+        },
+        "&:active": {
+          transform: "scale(0.99)",
+        },
+      }}
+    >
+      {/* UX: Gestalt — ikon dan nama metode dikelompokkan. */}
+      <Stack
+        direction="row"
+        spacing={{ xs: 1.25, md: 1.5 }}
+        sx={{
+          alignItems: "center",
+          minWidth: 0,
+        }}
+      >
+        <Box
+          sx={{
+            width: { xs: 36, md: 44 },
+            height: { xs: 36, md: 44 },
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: { xs: 2.5, md: 3 },
+            bgcolor: active
+              ? "var(--sr-primary-soft)"
+              : "var(--sr-container-low)",
+            color: active ? "var(--sr-primary)" : "var(--sr-muted)",
+            transition: "background-color 180ms ease, color 180ms ease",
+          }}
+        >
+          <Icon
+            className="text-[20px] md:text-[22px]"
+            filled={active}
+            name={method.tipe_metode === "qris" ? "qr_code_2" : "account_balance"}
+          />
+        </Box>
+
+        <Typography
+          sx={{
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            fontSize: 14,
+            fontWeight: 900,
+            color: "#1c1c19",
+          }}
+        >
+          {method.nama_metode}
+        </Typography>
+      </Stack>
+
+      <FormControlLabel
+        sx={{
+          m: 0,
+          "& .MuiFormControlLabel-label": {
+            display: "none",
+          },
+        }}
+        control={
+          <Radio
+            checked={active}
+            name="payment"
+            onChange={() => onSelectMethod(method.id)}
+            sx={{
+              p: 0.5,
+              color: "var(--sr-muted)",
+              "&.Mui-checked": {
+                color: "var(--sr-primary)",
+              },
+            }}
+          />
+        }
+        label=""
+      />
+    </Paper>
+  );
+}
