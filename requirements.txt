@@ -1,0 +1,26 @@
+# Seblak Rika Customer Portal - React Frontend Requirements
+# Stack: Vite + React + TypeScript + Tailwind
+
+# Install runtime dependencies:
+npm install react-router-dom @tanstack/react-query zustand react-hook-form zod @hookform/resolvers clsx tailwind-merge class-variance-authority material-symbols sonner framer-motion @radix-ui/react-dialog @radix-ui/react-radio-group @radix-ui/react-tabs react-dropzone @fontsource/be-vietnam-pro @fontsource/plus-jakarta-sans
+
+# Install Tailwind/dev dependencies:
+npm install -D tailwindcss postcss autoprefixer @tailwindcss/forms @tailwindcss/container-queries
+
+# Optional icon alternative if not using Material Symbols:
+# npm install lucide-react
+
+# Optional carousel for product image gallery:
+# npm install embla-carousel-react
+
+# Current project already has:
+# react
+# react-dom
+# vite
+# typescript
+# @vitejs/plugin-react
+# eslint
+
+# After installing:
+# npx tailwindcss init -p
+# npm run dev
