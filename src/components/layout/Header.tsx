@@ -1,4 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
+import { Box, Stack, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 
 import { routes } from "../../constants/routes";
 import { cn } from "../../lib/utils";
@@ -17,32 +19,191 @@ type HeaderProps = {
 
 export function Header({ compact = false }: HeaderProps) {
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-[70] h-16 border-b border-[#e4d8d2] bg-[rgba(255,252,247,0.96)] backdrop-blur-[14px]", compact && "hidden md:block")}>
-      <div className="mx-auto flex h-full w-[min(100%-32px,1120px)] items-center justify-between gap-5">
-        <Link aria-label="Seblak Rika - kembali ke menu" className="sr-display inline-flex items-center gap-2.5 whitespace-nowrap text-xl font-black tracking-[-0.01em] text-[var(--sr-primary)]" to={routes.home}>
-          <span className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg bg-[var(--sr-primary)] text-white shadow-[0_10px_28px_rgba(92,41,25,0.12)]">
+    <Box
+      component="header"
+      className={cn(compact && "hidden md:block")}
+      sx={{
+        position: "fixed",
+        insetInline: 0,
+        top: 0,
+        zIndex: 70,
+        height: { xs: 64, md: 64 },
+        borderBottom: "1px solid #e4d8d2",
+        bgcolor: "rgba(255,252,247,0.96)",
+        backdropFilter: "blur(14px)",
+        WebkitBackdropFilter: "blur(14px)",
+        boxShadow: "0 10px 30px -28px rgba(92,41,25,0.45)",
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          mx: "auto",
+          width: "min(calc(100% - 32px), 1120px)",
+          height: "100%",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: { xs: 2, md: 2.5 },
+        }}
+      >
+        {/* UX: Content choreography — brand remains first and immediately recognizable on mobile. */}
+        <Stack
+          component={Link}
+          to={routes.home}
+          aria-label="Seblak Rika - kembali ke menu"
+          direction="row"
+          className="sr-display"
+          sx={{
+            alignItems: "center",
+            gap: 1.25,
+            minHeight: 44,
+            minWidth: 0,
+            color: "var(--sr-primary)",
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            borderRadius: 2,
+            transition:
+              "background-color 180ms ease, transform 160ms ease, color 180ms ease",
+            "&:hover": {
+              color: "var(--sr-primary)",
+            },
+            "&:active": {
+              transform: "scale(0.99)",
+            },
+            "&:focus-visible": {
+              outline: "3px solid",
+              outlineColor: alpha("#ba1a20", 0.32),
+              outlineOffset: 4,
+            },
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              // UX: Fitts's Law — logo link has a comfortable 44px touch target.
+              width: 44,
+              height: 44,
+              flex: "0 0 44px",
+              borderRadius: 2.25,
+              bgcolor: "var(--sr-primary)",
+              color: "white",
+              boxShadow: "0 10px 28px rgba(92,41,25,0.12)",
+            }}
+          >
             <Icon className="text-[22px]" name="local_fire_department" />
-          </span>
-          Seblak Rika
-        </Link>
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-1.5 md:flex">
+          </Box>
+
+          <Typography
+            component="span"
+            sx={{
+              display: "block",
+              color: "inherit",
+              fontSize: { xs: 20, md: 21 },
+              lineHeight: 1,
+              fontWeight: 900,
+              letterSpacing: "-0.01em",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            Seblak Rika
+          </Typography>
+        </Stack>
+
+        {/* UX: Hick's Law — desktop navigation is limited to four clear primary destinations. */}
+        <Stack
+          component="nav"
+          aria-label="Navigasi utama"
+          direction="row"
+          sx={{
+            display: { xs: "none", md: "flex" },
+            alignItems: "center",
+            gap: 0.75,
+          }}
+        >
           {navItems.map((item) => (
-            <NavLink
-              className={({ isActive }) =>
-                cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-bold text-[var(--sr-muted)] transition-colors hover:bg-[#fff0ee] hover:text-[var(--sr-primary)]",
-                  isActive && "bg-[var(--sr-primary)] text-white hover:bg-[var(--sr-primary)] hover:text-white",
-                )
-              }
+            <Box
+              component={NavLink}
               key={item.path}
               to={item.path}
+              className={({ isActive }) =>
+                cn(
+                  "group",
+                  isActive && "is-active",
+                )
+              }
+              sx={{
+                // UX: Fitts's Law — each nav item keeps a minimum 44px target.
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 1,
+                px: 1.75,
+                borderRadius: 2,
+                color: "var(--sr-muted)",
+                textDecoration: "none",
+                fontSize: 14,
+                fontWeight: 800,
+                lineHeight: 1,
+                transition:
+                  "background-color 180ms ease, color 180ms ease, transform 160ms ease",
+                "&:hover": {
+                  bgcolor: "#fff0ee",
+                  color: "var(--sr-primary)",
+                },
+                "&:active": {
+                  transform: "scale(0.98)",
+                },
+                "&:focus-visible": {
+                  outline: "3px solid",
+                  outlineColor: alpha("#ba1a20", 0.3),
+                  outlineOffset: 3,
+                },
+                "&.is-active": {
+                  bgcolor: "var(--sr-primary)",
+                  color: "white",
+                  boxShadow: "0 10px 24px -18px rgba(92,41,25,0.45)",
+                },
+                "&.is-active:hover": {
+                  bgcolor: "var(--sr-primary)",
+                  color: "white",
+                },
+              }}
             >
-              <Icon className="text-[20px]" name={item.icon} />
-              {item.label}
-            </NavLink>
+              {/* UX: Gestalt similarity — all nav icons share consistent sizing and alignment. */}
+              <Box
+                component="span"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 22,
+                  height: 22,
+                  flex: "0 0 22px",
+                }}
+              >
+                <Icon className="text-[20px]" name={item.icon} />
+              </Box>
+
+              <Typography
+                component="span"
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 800,
+                  lineHeight: 1,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {item.label}
+              </Typography>
+            </Box>
           ))}
-        </nav>
-      </div>
-    </header>
+        </Stack>
+      </Stack>
+    </Box>
   );
 }
