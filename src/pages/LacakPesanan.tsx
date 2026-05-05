@@ -1,6 +1,16 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  Box,
+  Button,
+  Chip,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 
 import { Icon } from "../components/ui/Icon";
 import { trackOrder } from "../features/order/api";
@@ -13,129 +23,782 @@ const LacakPesanan = () => {
     mutationFn: () => trackOrder(kodePesanan, noTelepon),
     onError: (error) => toast.error(error.message),
   });
+
   const order = trackMutation.data;
   const timeline = order?.timeline ? [...order.timeline].reverse() : [];
 
+  const fieldSx = {
+    "& .MuiInputBase-root": {
+      minHeight: 44,
+      borderRadius: 3,
+      bgcolor: "white",
+      color: "#1c1c19",
+      fontSize: 14,
+      fontWeight: 700,
+      transition: "box-shadow 180ms ease, border-color 180ms ease",
+    },
+    "& .MuiOutlinedInput-notchedOutline": {
+      borderColor: "var(--sr-variant)",
+    },
+    "& .MuiInputBase-root:hover .MuiOutlinedInput-notchedOutline": {
+      borderColor: "var(--sr-primary)",
+    },
+    "& .MuiInputBase-root.Mui-focused": {
+      boxShadow: "0 0 0 3px var(--sr-primary-soft)",
+    },
+    "& .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+      borderColor: "var(--sr-primary)",
+      borderWidth: 1,
+    },
+    "& .MuiInputBase-input::placeholder": {
+      color: "var(--sr-muted)",
+      opacity: 0.85,
+    },
+  };
+
   return (
-    <div className="mx-auto max-w-4xl pb-6 pt-4">
-      <section className="relative mb-6 flex h-32 items-end overflow-hidden rounded-lg border border-[var(--sr-variant)] bg-[var(--sr-container)] p-4 md:h-48">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(175,16,26,0.16),transparent_60%),linear-gradient(135deg,#f0ede8,#fcf9f4)] opacity-90" />
-        <div className="relative z-10 flex w-full items-end justify-between">
-          <div>
-            <h1 className="sr-display mb-1 text-2xl font-bold leading-8">Lacak Pesanan</h1>
-            <p className="text-[var(--sr-muted)]">Follow the journey of your spice craving.</p>
-          </div>
-          <Icon className="text-4xl text-[var(--sr-primary)] opacity-80" filled name="local_shipping" />
-        </div>
-      </section>
+    <Box
+      sx={{
+        mx: "auto",
+        width: "100%",
+        maxWidth: 960,
+        px: { xs: 1.5, sm: 2, md: 0 },
+        pt: { xs: 1, md: 2 },
+        pb: { xs: 10, md: 3 },
+        overflowX: "hidden",
+      }}
+    >
+      <Paper
+        component="section"
+        elevation={0}
+        sx={{
+          position: "relative",
+          mb: { xs: 1.5, md: 2 },
+          minHeight: { xs: 92, md: 148 },
+          overflow: "hidden",
+          borderRadius: { xs: 3, md: 4 },
+          border: "1px solid var(--sr-variant)",
+          bgcolor: "var(--sr-container)",
+          p: { xs: 1.5, md: 3 },
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(circle at top left, rgba(175,16,26,0.16), transparent 60%), linear-gradient(135deg,#f0ede8,#fcf9f4)",
+            opacity: 0.9,
+          }}
+        />
 
-      <section className="sr-card mb-6 p-4 shadow-sm md:p-6">
-        <form className="flex flex-col items-end gap-3 md:flex-row">
-          <label className="w-full md:flex-1">
-            <span className="mb-1 block text-sm font-bold">Order Code</span>
-            <span className="relative block">
-              <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sr-outline)]" name="receipt_long" />
-              <input className="sr-input pl-10" onChange={(event) => setKodePesanan(event.target.value)} placeholder="Masukkan kode pesanan" type="text" value={kodePesanan} />
-            </span>
-          </label>
-          <label className="w-full md:flex-1">
-            <span className="mb-1 block text-sm font-bold">Phone Number</span>
-            <span className="relative block">
-              <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sr-outline)]" name="phone" />
-              <input className="sr-input pl-10" onChange={(event) => setNoTelepon(event.target.value)} placeholder="0812-XXXX-XXXX" type="tel" value={noTelepon} />
-            </span>
-          </label>
-          <button className="sr-button-primary flex w-full items-center justify-center gap-2 px-6 disabled:cursor-not-allowed disabled:bg-[var(--sr-variant)] md:w-auto" disabled={!kodePesanan || !noTelepon || trackMutation.isPending} onClick={() => trackMutation.mutate()} type="button">
-            <Icon className="text-[20px]" name="search" />
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            minWidth: 0,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              component="h1"
+              className="sr-display"
+              sx={{
+                mb: 0.25,
+                fontSize: { xs: 21, md: 32 },
+                lineHeight: 1.1,
+                fontWeight: 900,
+                letterSpacing: "-0.03em",
+                color: "#1c1c19",
+              }}
+            >
+              Lacak Pesanan
+            </Typography>
+
+            <Typography
+              sx={{
+                maxWidth: 420,
+                fontSize: { xs: 12.5, md: 15 },
+                lineHeight: 1.4,
+                fontWeight: 700,
+                color: "var(--sr-muted)",
+              }}
+            >
+              Pantau status pesanan kamu secara cepat.
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              width: { xs: 44, md: 64 },
+              height: { xs: 44, md: 64 },
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: { xs: 3, md: 4 },
+              bgcolor: "var(--sr-primary-soft)",
+              color: "var(--sr-primary)",
+            }}
+          >
+            <Icon
+              className="text-[26px] md:text-[36px]"
+              filled
+              name="local_shipping"
+            />
+          </Box>
+        </Stack>
+      </Paper>
+
+      <Paper
+        component="section"
+        elevation={0}
+        className="sr-card"
+        sx={{
+          mb: { xs: 1.5, md: 2 },
+          p: { xs: 1.5, md: 2.5 },
+          borderRadius: { xs: 3, md: 4 },
+          boxShadow: "0 18px 50px -40px rgba(0,0,0,0.42)",
+          overflow: "hidden",
+        }}
+      >
+        <Box
+          component="form"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "1fr 1fr",
+              md: "1fr 1fr auto",
+            },
+            gap: { xs: 1.25, md: 1.5 },
+            alignItems: "end",
+          }}
+        >
+          <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: 12,
+                lineHeight: 1,
+                fontWeight: 900,
+                color: "#1c1c19",
+              }}
+            >
+              Kode Pesanan
+            </Typography>
+
+<TextField
+  fullWidth
+  hiddenLabel
+  size="small"
+  onChange={(event) => setKodePesanan(event.target.value)}
+  placeholder="Masukkan kode"
+  type="text"
+  value={kodePesanan}
+  sx={fieldSx}
+  slotProps={{
+    input: {
+      startAdornment: (
+        <InputAdornment position="start">
+          <Icon
+            className="text-[19px] text-[var(--sr-outline)]"
+            name="receipt_long"
+          />
+        </InputAdornment>
+      ),
+    },
+  }}
+/>
+          </Stack>
+
+          <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: 12,
+                lineHeight: 1,
+                fontWeight: 900,
+                color: "#1c1c19",
+              }}
+            >
+              Nomor WhatsApp
+            </Typography>
+
+<TextField
+  fullWidth
+  hiddenLabel
+  size="small"
+  onChange={(event) => setNoTelepon(event.target.value)}
+  placeholder="0812..."
+  type="tel"
+  value={noTelepon}
+  sx={fieldSx}
+  slotProps={{
+    input: {
+      startAdornment: (
+        <InputAdornment position="start">
+          <Icon
+            className="text-[19px] text-[var(--sr-outline)]"
+            name="phone"
+          />
+        </InputAdornment>
+      ),
+    },
+  }}
+/>
+          </Stack>
+
+          <Button
+            fullWidth
+            disableElevation
+            variant="contained"
+            disabled={!kodePesanan || !noTelepon || trackMutation.isPending}
+            onClick={() => trackMutation.mutate()}
+            type="button"
+            startIcon={<Icon className="text-[20px]" name="search" />}
+            sx={{
+              gridColumn: { xs: "1 / -1", md: "auto" },
+              minHeight: 44,
+              px: { xs: 2, md: 3 },
+              borderRadius: 3,
+              textTransform: "none",
+              fontWeight: 900,
+              bgcolor: "var(--sr-primary)",
+              whiteSpace: "nowrap",
+              transition: "background-color 180ms ease, transform 160ms ease",
+              "&:hover": {
+                bgcolor: "var(--sr-primary)",
+                filter: "brightness(0.95)",
+              },
+              "&:active": {
+                transform: "scale(0.99)",
+              },
+              "&.Mui-disabled": {
+                bgcolor: "var(--sr-variant)",
+                color: "var(--sr-muted)",
+              },
+            }}
+          >
             {trackMutation.isPending ? "Melacak..." : "Lacak"}
-          </button>
-        </form>
-      </section>
+          </Button>
+        </Box>
+      </Paper>
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="sr-card flex flex-col gap-3 p-4">
-          <div className="mb-1 flex items-center gap-2">
-            <Icon className="text-[var(--sr-outline)]" name="info" />
-            <h2 className="sr-display text-[18px] font-semibold">Order Details</h2>
-          </div>
-          {[
-            ["Customer", order?.nama_pelanggan ?? "-"],
-            ["Method", order?.metode_pembayaran ?? "-"],
-            ["Total Price", order ? formatRupiah(order.total_harga) : "-"],
-          ].map(([label, value], index) => (
-            <div className="flex items-center justify-between border-b border-[var(--sr-container-high)] py-1 last:border-0" key={label}>
-              <span className="text-[var(--sr-muted)]">{label}</span>
-              <span className={index === 2 ? "sr-display text-[20px] font-bold text-[var(--sr-primary)]" : "text-sm font-bold"}>{value}</span>
-            </div>
-          ))}
-        </section>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            md: "repeat(2, minmax(0, 1fr))",
+          },
+          gap: { xs: 1.5, md: 2 },
+          alignItems: "stretch",
+        }}
+      >
+        <Paper
+          component="section"
+          elevation={0}
+          className="sr-card"
+          sx={{
+            minWidth: 0,
+            p: { xs: 1.5, md: 2 },
+            borderRadius: { xs: 3, md: 4 },
+            display: "flex",
+            flexDirection: "column",
+            gap: 1.25,
+            overflow: "hidden",
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              minWidth: 0,
+            }}
+          >
+            <Icon className="text-[18px] text-[var(--sr-outline)]" name="info" />
 
-        <section className="sr-card flex flex-col justify-between gap-3 p-4">
-          <div>
-            <h2 className="sr-display mb-3 text-[18px] font-semibold">Current Status</h2>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between rounded-lg bg-[var(--sr-container)] px-3 py-2">
-                <span className="flex items-center gap-2 text-[var(--sr-muted)]">
-                  <Icon className="text-[18px]" name="local_fire_department" />
+            <Typography
+              component="h2"
+              className="sr-display"
+              sx={{
+                fontSize: { xs: 16, md: 18 },
+                lineHeight: 1.1,
+                fontWeight: 900,
+                color: "#1c1c19",
+              }}
+            >
+              Detail Pesanan
+            </Typography>
+          </Stack>
+
+          <Stack spacing={1}>
+            {[
+              ["Customer", order?.nama_pelanggan ?? "-"],
+              ["Method", order?.metode_pembayaran ?? "-"],
+              ["Total", order ? formatRupiah(order.total_harga) : "-"],
+            ].map(([label, value], index) => (
+              <Box
+                key={label}
+                sx={{
+                  minWidth: 0,
+                  display: "grid",
+                  gridTemplateColumns: "minmax(82px, auto) minmax(0, 1fr)",
+                  gap: 1,
+                  alignItems: "center",
+                  borderRadius: 2.5,
+                  bgcolor: "var(--sr-container-low)",
+                  px: 1.25,
+                  py: 1,
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    lineHeight: 1.2,
+                    fontWeight: 800,
+                    color: "var(--sr-muted)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {label}
+                </Typography>
+
+                <Typography
+                  className={index === 2 ? "sr-display" : undefined}
+                  sx={{
+                    minWidth: 0,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    textAlign: "right",
+                    fontSize: index === 2 ? { xs: 17, md: 20 } : 13,
+                    lineHeight: 1.15,
+                    fontWeight: 900,
+                    color: index === 2 ? "var(--sr-primary)" : "#1c1c19",
+                  }}
+                >
+                  {value}
+                </Typography>
+              </Box>
+            ))}
+          </Stack>
+        </Paper>
+
+        <Paper
+          component="section"
+          elevation={0}
+          className="sr-card"
+          sx={{
+            minWidth: 0,
+            p: { xs: 1.5, md: 2 },
+            borderRadius: { xs: 3, md: 4 },
+            display: "flex",
+            flexDirection: "column",
+            gap: 1.25,
+            overflow: "hidden",
+          }}
+        >
+          <Typography
+            component="h2"
+            className="sr-display"
+            sx={{
+              fontSize: { xs: 16, md: 18 },
+              lineHeight: 1.1,
+              fontWeight: 900,
+              color: "#1c1c19",
+            }}
+          >
+            Status Saat Ini
+          </Typography>
+
+          <Stack spacing={1}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1fr) auto",
+                minWidth: 0,
+                alignItems: "center",
+                gap: 1,
+                borderRadius: 2.5,
+                bgcolor: "var(--sr-container)",
+                px: 1.25,
+                py: 1,
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={0.75}
+                sx={{
+                  alignItems: "center",
+                  color: "var(--sr-muted)",
+                  minWidth: 0,
+                }}
+              >
+                <Icon className="text-[17px]" name="local_fire_department" />
+                <Typography
+                  sx={{
+                    minWidth: 0,
+                    fontSize: 12,
+                    fontWeight: 800,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   Kitchen
-                </span>
-                <span className="flex items-center gap-1 rounded-full bg-[var(--sr-yellow-soft)] px-2 py-1 text-xs font-medium text-[#261a00]">
-                  <Icon className="text-[14px]" name="pending" />
-                  {order?.status_pesanan ?? "Belum dilacak"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg bg-[var(--sr-container)] px-3 py-2">
-                <span className="flex items-center gap-2 text-[var(--sr-muted)]">
-                  <Icon className="text-[18px]" name="payments" />
-                  Payment
-                </span>
-                <span className="flex items-center gap-1 rounded-full bg-[var(--sr-green)] px-2 py-1 text-xs font-medium text-white">
-                  <Icon className="text-[14px]" name="check_circle" />
-                  {order?.status_pembayaran ?? "Belum dilacak"}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-3 border-t border-[var(--sr-container-high)] pt-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded bg-[var(--sr-container-high)] text-[var(--sr-outline)]">
-              <Icon name="image" />
-            </div>
-            <div>
-              <p className="text-sm font-bold leading-tight">{order?.bukti_pembayaran_tersedia ? "Bukti Pembayaran Terunggah" : "Bukti Pembayaran Belum Ada"}</p>
-              <p className="sr-caption">{order?.kode_pesanan ?? "Lacak pesanan dulu"}</p>
-            </div>
-          </div>
-        </section>
-      </div>
+                </Typography>
+              </Stack>
 
-      <section className="sr-card p-4 md:p-6">
-        <h2 className="sr-display mb-4 text-[18px] font-semibold">Perkembangan Pesanan</h2>
-        <div className="relative space-y-4 border-l-2 border-[var(--sr-container-high)] pl-6">
-          {timeline.length === 0 ? (
-            <div className="relative">
-              <div className="absolute -left-[35px] top-1 h-4 w-4 rounded-full border border-[var(--sr-outline)] bg-[var(--sr-container-highest)] ring-4 ring-white" />
-              <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold">Belum ada data timeline</span>
-              </div>
-              <p className="leading-6 text-[var(--sr-muted)]">Masukkan kode pesanan dan nomor telepon untuk melihat perkembangan pesanan.</p>
-            </div>
-          ) : null}
-          {timeline.map((item, index) => {
-            const state = index === 0 ? "current" : "done";
-            return (
-              <div className={state === "done" ? "relative opacity-70" : "relative"} key={item.id}>
-                <div className={state === "current" ? "absolute -left-[35px] top-1 h-4 w-4 rounded-full border border-white bg-[var(--sr-primary)] ring-4 ring-[var(--sr-primary-soft)]" : "absolute -left-[35px] top-1 h-4 w-4 rounded-full border border-white bg-[var(--sr-green)] ring-4 ring-white"} />
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <span className={state === "done" ? "text-sm font-bold line-through" : "text-sm font-bold"}>{item.judul}</span>
-                  <span className="rounded bg-[var(--sr-container)] px-2 text-xs text-[var(--sr-muted)]">{formatTanggal(item.waktu)}</span>
-                </div>
-                <p className="leading-6 text-[var(--sr-muted)]">{item.deskripsi}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </div>
+              <Chip
+                icon={<Icon className="text-[14px]" name="pending" />}
+                label={order?.status_pesanan ?? "Belum dilacak"}
+                size="small"
+                sx={{
+                  maxWidth: 150,
+                  height: 26,
+                  borderRadius: 999,
+                  bgcolor: "var(--sr-yellow-soft)",
+                  color: "#261a00",
+                  "& .MuiChip-label": {
+                    px: 0.75,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    fontSize: 11,
+                    fontWeight: 900,
+                  },
+                  "& .MuiChip-icon": {
+                    ml: 0.75,
+                    color: "#261a00",
+                  },
+                }}
+              />
+            </Box>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1fr) auto",
+                minWidth: 0,
+                alignItems: "center",
+                gap: 1,
+                borderRadius: 2.5,
+                bgcolor: "var(--sr-container)",
+                px: 1.25,
+                py: 1,
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={0.75}
+                sx={{
+                  alignItems: "center",
+                  color: "var(--sr-muted)",
+                  minWidth: 0,
+                }}
+              >
+                <Icon className="text-[17px]" name="payments" />
+                <Typography
+                  sx={{
+                    minWidth: 0,
+                    fontSize: 12,
+                    fontWeight: 800,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Payment
+                </Typography>
+              </Stack>
+
+              <Chip
+                icon={<Icon className="text-[14px]" name="check_circle" />}
+                label={order?.status_pembayaran ?? "Belum dilacak"}
+                size="small"
+                sx={{
+                  maxWidth: 150,
+                  height: 26,
+                  borderRadius: 999,
+                  bgcolor: "var(--sr-green)",
+                  color: "white",
+                  "& .MuiChip-label": {
+                    px: 0.75,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    fontSize: 11,
+                    fontWeight: 900,
+                  },
+                  "& .MuiChip-icon": {
+                    ml: 0.75,
+                    color: "white",
+                  },
+                }}
+              />
+            </Box>
+          </Stack>
+
+          <Box
+            sx={{
+              mt: "auto",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              minWidth: 0,
+              borderRadius: 2.5,
+              bgcolor: "var(--sr-container-low)",
+              p: 1,
+            }}
+          >
+            <Box
+              sx={{
+                width: 34,
+                height: 34,
+                flexShrink: 0,
+                display: "grid",
+                placeItems: "center",
+                borderRadius: 2,
+                bgcolor: "var(--sr-container-high)",
+                color: "var(--sr-outline)",
+              }}
+            >
+              <Icon className="text-[18px]" name="image" />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  fontSize: 12,
+                  lineHeight: 1.2,
+                  fontWeight: 900,
+                  color: "#1c1c19",
+                }}
+              >
+                {order?.bukti_pembayaran_tersedia
+                  ? "Bukti Pembayaran Terunggah"
+                  : "Bukti Pembayaran Belum Ada"}
+              </Typography>
+
+              <Typography
+                className="sr-caption"
+                sx={{
+                  mt: 0.25,
+                  display: "block",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {order?.kode_pesanan ?? "Lacak pesanan dulu"}
+              </Typography>
+            </Box>
+          </Box>
+        </Paper>
+
+        <Paper
+          component="section"
+          elevation={0}
+          className="sr-card"
+          sx={{
+            gridColumn: { xs: "auto", md: "span 2" },
+            p: { xs: 1.5, md: 2.5 },
+            borderRadius: { xs: 3, md: 4 },
+            overflow: "hidden",
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              mb: 1.25,
+              alignItems: "center",
+              justifyContent: "space-between",
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              component="h2"
+              className="sr-display"
+              sx={{
+                minWidth: 0,
+                fontSize: { xs: 16, md: 18 },
+                lineHeight: 1.1,
+                fontWeight: 900,
+                color: "#1c1c19",
+              }}
+            >
+              Perkembangan Pesanan
+            </Typography>
+
+            <Chip
+              label={`${timeline.length} update`}
+              size="small"
+              sx={{
+                flexShrink: 0,
+                height: 24,
+                borderRadius: 999,
+                bgcolor: "var(--sr-container-low)",
+                color: "var(--sr-muted)",
+                fontSize: 11,
+                fontWeight: 900,
+              }}
+            />
+          </Stack>
+
+          <Box
+            sx={{
+              position: "relative",
+              maxHeight: { xs: 180, md: 280 },
+              overflowY: "auto",
+              overflowX: "hidden",
+              pl: 2.5,
+              pr: 0.5,
+              borderLeft: "2px solid var(--sr-container-high)",
+            }}
+          >
+            {timeline.length === 0 ? (
+              <Box sx={{ position: "relative" }}>
+                <Box
+                  sx={{
+                    position: "absolute",
+                    left: -33,
+                    top: 3,
+                    width: 14,
+                    height: 14,
+                    borderRadius: "50%",
+                    border: "1px solid var(--sr-outline)",
+                    bgcolor: "var(--sr-container-highest)",
+                    boxShadow: "0 0 0 4px white",
+                  }}
+                />
+
+                <Typography
+                  sx={{
+                    mb: 0.5,
+                    fontSize: 13,
+                    fontWeight: 900,
+                    color: "#1c1c19",
+                  }}
+                >
+                  Belum ada data timeline
+                </Typography>
+
+                <Typography
+                  sx={{
+                    fontSize: 12.5,
+                    lineHeight: 1.5,
+                    fontWeight: 700,
+                    color: "var(--sr-muted)",
+                  }}
+                >
+                  Masukkan kode pesanan dan nomor telepon untuk melihat
+                  perkembangan pesanan.
+                </Typography>
+              </Box>
+            ) : null}
+
+            <Stack spacing={1.5}>
+              {timeline.map((item, index) => {
+                const state = index === 0 ? "current" : "done";
+
+                return (
+                  <Box
+                    key={item.id}
+                    sx={{
+                      position: "relative",
+                      minWidth: 0,
+                      opacity: state === "done" ? 0.72 : 1,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        left: -33,
+                        top: 3,
+                        width: 14,
+                        height: 14,
+                        borderRadius: "50%",
+                        border: "1px solid white",
+                        bgcolor:
+                          state === "current"
+                            ? "var(--sr-primary)"
+                            : "var(--sr-green)",
+                        boxShadow:
+                          state === "current"
+                            ? "0 0 0 4px var(--sr-primary-soft)"
+                            : "0 0 0 4px white",
+                      }}
+                    />
+
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        mb: 0.5,
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        minWidth: 0,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          minWidth: 0,
+                          fontSize: 13,
+                          lineHeight: 1.25,
+                          fontWeight: 900,
+                          color: "#1c1c19",
+                          textDecoration:
+                            state === "done" ? "line-through" : "none",
+                        }}
+                      >
+                        {item.judul}
+                      </Typography>
+
+                      <Chip
+                        label={formatTanggal(item.waktu)}
+                        size="small"
+                        sx={{
+                          height: 22,
+                          borderRadius: 1.5,
+                          bgcolor: "var(--sr-container)",
+                          color: "var(--sr-muted)",
+                          "& .MuiChip-label": {
+                            px: 0.75,
+                            fontSize: 10.5,
+                            fontWeight: 800,
+                          },
+                        }}
+                      />
+                    </Stack>
+
+                    <Typography
+                      sx={{
+                        fontSize: 12.5,
+                        lineHeight: 1.5,
+                        fontWeight: 700,
+                        color: "var(--sr-muted)",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {item.deskripsi}
+                    </Typography>
+                  </Box>
+                );
+              })}
+            </Stack>
+          </Box>
+        </Paper>
+      </Box>
+    </Box>
   );
 };
 
