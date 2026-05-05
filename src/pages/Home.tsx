@@ -93,10 +93,11 @@ const Home = () => {
     <>
       <Box
         component="main"
+        data-section="home-page"
         sx={{
           position: "relative",
           minHeight: "100dvh",
-          overflow: "hidden",
+          overflowX: "hidden",
           bgcolor: "#f8f4ef",
           pb: {
             xs: totalItems > 0 ? 16 : 5,
@@ -168,7 +169,11 @@ const Home = () => {
               md: 4,
             }}
           >
+            {/* SECTION: Banner utama dan ringkasan menu */}
             <Box
+              component="section"
+              data-section="banner-menu"
+              aria-label="Banner menu"
               sx={{
                 display: "grid",
                 gridTemplateColumns: {
@@ -268,6 +273,7 @@ const Home = () => {
                     >
                       {products.length}
                     </Typography>
+
                     <Typography
                       sx={{
                         mt: 0.75,
@@ -291,6 +297,7 @@ const Home = () => {
                     >
                       {filteredProducts.length}
                     </Typography>
+
                     <Typography
                       sx={{
                         mt: 0.75,
@@ -306,52 +313,20 @@ const Home = () => {
               </Paper>
             </Box>
 
-            <Paper
-              elevation={0}
-              sx={{
-                position: {
-                  xs: "sticky",
-                  md: "static",
-                },
-                top: {
-                  xs: 8,
-                  md: "auto",
-                },
-                zIndex: {
-                  xs: 30,
-                  md: "auto",
-                },
-                p: {
-                  xs: 1,
-                  sm: 1.25,
-                  md: 1.5,
-                },
-                borderRadius: {
-                  xs: 4,
-                  md: 5,
-                },
-                border: "1px solid rgba(95, 80, 70, 0.12)",
-                bgcolor: {
-                  xs: "rgba(255, 252, 247, 0.9)",
-                  md: "rgba(255, 252, 247, 0.72)",
-                },
-                backdropFilter: "blur(18px)",
-                boxShadow: {
-                  xs: "0 16px 44px -34px rgba(60, 43, 35, 0.5)",
-                  md: "0 20px 70px -58px rgba(60, 43, 35, 0.45)",
-                },
-              }}
-            >
-              <PencarianDanFilterMenu
-                search={search}
-                onSearchChange={setSearch}
-                activeCategory={activeCategory}
-                onCategoryChange={setActiveCategory}
-                chips={chips}
-              />
-            </Paper>
+            {/* SECTION: Pencarian dan filter kategori */}
+            <PencarianDanFilterMenu
+              search={search}
+              onSearchChange={setSearch}
+              activeCategory={activeCategory}
+              onCategoryChange={setActiveCategory}
+              chips={chips}
+            />
 
+            {/* SECTION: Daftar menu dan semua state produk */}
             <Paper
+              component="section"
+              data-section="daftar-menu"
+              aria-label="Daftar menu"
               elevation={0}
               sx={{
                 borderRadius: {
@@ -380,8 +355,10 @@ const Home = () => {
                   isError={isError}
                 />
 
+                {/* STATE: Loading daftar produk */}
                 {isLoading ? <SkeletonDaftarProduk /> : null}
 
+                {/* STATE: Error saat mengambil produk */}
                 {isError ? (
                   <Alert
                     severity="error"
@@ -401,6 +378,7 @@ const Home = () => {
                   </Alert>
                 ) : null}
 
+                {/* STATE: Backend berhasil, tapi belum ada produk */}
                 {!isLoading && !isError && !products.length ? (
                   <Alert
                     severity="info"
@@ -420,6 +398,7 @@ const Home = () => {
                   </Alert>
                 ) : null}
 
+                {/* STATE: Filter aktif, tapi tidak ada produk yang cocok */}
                 {!isLoading &&
                 !isError &&
                 products.length > 0 &&
@@ -427,8 +406,10 @@ const Home = () => {
                   <MenuKosong onReset={handleResetFilter} />
                 ) : null}
 
+                {/* SECTION: Grid kartu produk hasil filter */}
                 {!isLoading && !isError && filteredProducts.length > 0 ? (
                   <Box
+                    data-section="grid-produk"
                     sx={{
                       display: "grid",
                       gridTemplateColumns: {
@@ -486,6 +467,7 @@ const Home = () => {
         onCheckout={handleCheckout}
       />
 
+      {/* SECTION: Snackbar feedback tambah produk */}
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={1400}
