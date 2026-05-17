@@ -14,47 +14,65 @@ import {
 
 import { Icon } from "../components/ui/Icon";
 import { trackOrder } from "../features/order/api";
+import { normalizeApiError } from "../lib/apiClient";
 import { formatRupiah, formatTanggal } from "../lib/utils";
+
+const textFieldSx = {
+  "& .MuiInputBase-root": {
+    minHeight: 44,
+    borderRadius: 3,
+    bgcolor: "white",
+    color: "#1c1c19",
+    fontSize: 14,
+    fontWeight: 700,
+    transition: "box-shadow 180ms ease, border-color 180ms ease",
+  },
+  "& .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--sr-variant)",
+  },
+  "& .MuiInputBase-root:hover .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--sr-primary)",
+  },
+  "& .MuiInputBase-root.Mui-focused": {
+    boxShadow: "0 0 0 3px var(--sr-primary-soft)",
+  },
+  "& .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: "var(--sr-primary)",
+    borderWidth: 1,
+  },
+  "& .MuiInputBase-input::placeholder": {
+    color: "var(--sr-muted)",
+    opacity: 0.85,
+  },
+};
+
+const cardSx = {
+  borderRadius: { xs: 3, md: 4 },
+  overflow: "hidden",
+};
 
 const LacakPesanan = () => {
   const [kodePesanan, setKodePesanan] = useState("");
   const [noTelepon, setNoTelepon] = useState("");
+
   const trackMutation = useMutation({
-    mutationFn: () => trackOrder(kodePesanan, noTelepon),
-    onError: (error) => toast.error(error.message),
+    mutationFn: () =>
+      trackOrder({
+        kode_pesanan: kodePesanan.trim(),
+        no_telepon: noTelepon.trim(),
+      }),
+    onError: (error) => {
+      const normalized = normalizeApiError(error);
+      toast.error(
+        normalized.status === 400 || normalized.status === 404 || normalized.status === 422
+          ? "Pesanan tidak ditemukan atau data tidak sesuai"
+          : normalized.message,
+      );
+    },
   });
 
   const order = trackMutation.data;
   const timeline = order?.timeline ? [...order.timeline].reverse() : [];
-
-  const fieldSx = {
-    "& .MuiInputBase-root": {
-      minHeight: 44,
-      borderRadius: 3,
-      bgcolor: "white",
-      color: "#1c1c19",
-      fontSize: 14,
-      fontWeight: 700,
-      transition: "box-shadow 180ms ease, border-color 180ms ease",
-    },
-    "& .MuiOutlinedInput-notchedOutline": {
-      borderColor: "var(--sr-variant)",
-    },
-    "& .MuiInputBase-root:hover .MuiOutlinedInput-notchedOutline": {
-      borderColor: "var(--sr-primary)",
-    },
-    "& .MuiInputBase-root.Mui-focused": {
-      boxShadow: "0 0 0 3px var(--sr-primary-soft)",
-    },
-    "& .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      borderColor: "var(--sr-primary)",
-      borderWidth: 1,
-    },
-    "& .MuiInputBase-input::placeholder": {
-      color: "var(--sr-muted)",
-      opacity: 0.85,
-    },
-  };
 
   return (
     <Box
@@ -72,11 +90,10 @@ const LacakPesanan = () => {
         component="section"
         elevation={0}
         sx={{
+          ...cardSx,
           position: "relative",
           mb: { xs: 1.5, md: 2 },
           minHeight: { xs: 92, md: 148 },
-          overflow: "hidden",
-          borderRadius: { xs: 3, md: 4 },
           border: "1px solid var(--sr-variant)",
           bgcolor: "var(--sr-container)",
           p: { xs: 1.5, md: 3 },
@@ -161,11 +178,10 @@ const LacakPesanan = () => {
         elevation={0}
         className="sr-card"
         sx={{
+          ...cardSx,
           mb: { xs: 1.5, md: 2 },
           p: { xs: 1.5, md: 2.5 },
-          borderRadius: { xs: 3, md: 4 },
           boxShadow: "0 18px 50px -40px rgba(0,0,0,0.42)",
-          overflow: "hidden",
         }}
       >
         <Box
@@ -193,28 +209,28 @@ const LacakPesanan = () => {
               Kode Pesanan
             </Typography>
 
-<TextField
-  fullWidth
-  hiddenLabel
-  size="small"
-  onChange={(event) => setKodePesanan(event.target.value)}
-  placeholder="Masukkan kode"
-  type="text"
-  value={kodePesanan}
-  sx={fieldSx}
-  slotProps={{
-    input: {
-      startAdornment: (
-        <InputAdornment position="start">
-          <Icon
-            className="text-[19px] text-[var(--sr-outline)]"
-            name="receipt_long"
-          />
-        </InputAdornment>
-      ),
-    },
-  }}
-/>
+            <TextField
+              fullWidth
+              hiddenLabel
+              size="small"
+              onChange={(event) => setKodePesanan(event.target.value)}
+              placeholder="Masukkan kode"
+              type="text"
+              value={kodePesanan}
+              sx={textFieldSx}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Icon
+                        className="text-[19px] text-[var(--sr-outline)]"
+                        name="receipt_long"
+                      />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
           </Stack>
 
           <Stack spacing={0.75} sx={{ minWidth: 0 }}>
@@ -229,28 +245,28 @@ const LacakPesanan = () => {
               Nomor WhatsApp
             </Typography>
 
-<TextField
-  fullWidth
-  hiddenLabel
-  size="small"
-  onChange={(event) => setNoTelepon(event.target.value)}
-  placeholder="0812..."
-  type="tel"
-  value={noTelepon}
-  sx={fieldSx}
-  slotProps={{
-    input: {
-      startAdornment: (
-        <InputAdornment position="start">
-          <Icon
-            className="text-[19px] text-[var(--sr-outline)]"
-            name="phone"
-          />
-        </InputAdornment>
-      ),
-    },
-  }}
-/>
+            <TextField
+              fullWidth
+              hiddenLabel
+              size="small"
+              onChange={(event) => setNoTelepon(event.target.value)}
+              placeholder="0812..."
+              type="tel"
+              value={noTelepon}
+              sx={textFieldSx}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Icon
+                        className="text-[19px] text-[var(--sr-outline)]"
+                        name="phone"
+                      />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
           </Stack>
 
           <Button
@@ -305,13 +321,12 @@ const LacakPesanan = () => {
           elevation={0}
           className="sr-card"
           sx={{
+            ...cardSx,
             minWidth: 0,
             p: { xs: 1.5, md: 2 },
-            borderRadius: { xs: 3, md: 4 },
             display: "flex",
             flexDirection: "column",
             gap: 1.25,
-            overflow: "hidden",
           }}
         >
           <Stack
@@ -322,7 +337,10 @@ const LacakPesanan = () => {
               minWidth: 0,
             }}
           >
-            <Icon className="text-[18px] text-[var(--sr-outline)]" name="info" />
+            <Icon
+              className="text-[18px] text-[var(--sr-outline)]"
+              name="info"
+            />
 
             <Typography
               component="h2"
@@ -396,13 +414,12 @@ const LacakPesanan = () => {
           elevation={0}
           className="sr-card"
           sx={{
+            ...cardSx,
             minWidth: 0,
             p: { xs: 1.5, md: 2 },
-            borderRadius: { xs: 3, md: 4 },
             display: "flex",
             flexDirection: "column",
             gap: 1.25,
-            overflow: "hidden",
           }}
         >
           <Typography
@@ -609,10 +626,9 @@ const LacakPesanan = () => {
           elevation={0}
           className="sr-card"
           sx={{
+            ...cardSx,
             gridColumn: { xs: "auto", md: "span 2" },
             p: { xs: 1.5, md: 2.5 },
-            borderRadius: { xs: 3, md: 4 },
-            overflow: "hidden",
           }}
         >
           <Stack

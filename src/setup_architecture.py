@@ -52,16 +52,16 @@ def create_structure():
 
     # 2. Buat Files
     for file in files:
-        file_path = base_path / file
+        target_path = base_path / file
         
         # Pastikan folder induk file tersebut sudah ada
-        file_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
 
-        if not file_path.exists():
-            with open(file_path, "w", encoding="utf-8") as f:
+        if not target_path.exists():
+            with open(target_path, "w", encoding="utf-8") as f:
                 # Memberikan template dasar untuk file .tsx agar tidak kosong
                 if file.endswith(".tsx"):
-                    component_name = file_path.stem
+                    component_name = target_path.stem
                     f.write(f"const {component_name} = () => {{\n  return (\n    <div>{component_name} Page</div>\n  );\n}};\n\nexport default {component_name};")
                 else:
                     f.write("// Auto-generated file")

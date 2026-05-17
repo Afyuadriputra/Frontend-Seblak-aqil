@@ -1,12 +1,9 @@
 import { apiClient } from "../../lib/apiClient";
-import type { TrackedOrder, UploadPaymentProofResponse } from "../../types/order";
+import type { TrackedOrder, TrackOrderPayload, UploadPaymentProofResponse } from "../../types/order";
 
-export function trackOrder(kodePesanan: string, noTelepon?: string) {
+export function trackOrder(payload: TrackOrderPayload) {
   return apiClient<TrackedOrder>("/pesanan/lacak", {
-    body: {
-      kode_pesanan: kodePesanan,
-      no_telepon: noTelepon,
-    },
+    body: payload,
     method: "POST",
   });
 }

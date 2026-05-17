@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 
 import { Icon } from "../../../components/ui/Icon";
+import { resolveAssetUrl } from "../../../lib/utils";
 import type { getPaymentMethods } from "../api";
 
 type PaymentMethod = Awaited<ReturnType<typeof getPaymentMethods>>[number];
@@ -23,14 +24,22 @@ export function CheckoutPaymentMethodItem({
   active,
   onSelectMethod,
 }: CheckoutPaymentMethodItemProps) {
+  const isQris = method.tipe_metode === "qris";
+  const qrUrl = resolveAssetUrl(method.gambar_qr);
+  const transferInfo =
+    method.tipe_metode === "transfer_bank"
+      ? `${method.nama_bank ?? "-"} • ${method.nomor_rekening ?? "-"}`
+      : method.gambar_qr
+        ? "QR tersedia"
+        : "QR belum tersedia";
+
   return (
     <Paper
       component="label"
       elevation={0}
       sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr) auto",
         gap: 1.5,
         minHeight: { xs: 48, md: 64 },
         px: { xs: 1.5, md: 1.5 },
@@ -56,12 +65,11 @@ export function CheckoutPaymentMethodItem({
         },
       }}
     >
-      {/* UX: Gestalt — ikon dan nama metode dikelompokkan. */}
       <Stack
         direction="row"
         spacing={{ xs: 1.25, md: 1.5 }}
         sx={{
-          alignItems: "center",
+          alignItems: "flex-start",
           minWidth: 0,
         }}
       >
@@ -88,19 +96,49 @@ export function CheckoutPaymentMethodItem({
           />
         </Box>
 
-        <Typography
-          sx={{
-            minWidth: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            fontSize: 14,
-            fontWeight: 900,
-            color: "#1c1c19",
-          }}
-        >
-          {method.nama_metode}
-        </Typography>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography
+            sx={{
+              minWidth: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              fontSize: 14,
+              fontWeight: 900,
+              color: "#1c1c19",
+            }}
+          >
+            {method.nama_metode}
+          </Typography>
+
+          <Typography
+            sx={{
+              mt: 0.25,
+              overflowWrap: "anywhere",
+              fontSize: 12,
+              fontWeight: 800,
+              lineHeight: 1.45,
+              color: "var(--sr-muted)",
+            }}
+          >
+            {transferInfo}
+          </Typography>
+
+          {method.tipe_metode === "transfer_bank" ? (
+            <Typography
+              sx={{
+                mt: 0.25,
+                overflowWrap: "anywhere",
+                fontSize: 11.5,
+                fontWeight: 700,
+                lineHeight: 1.45,
+                color: "var(--sr-outline)",
+              }}
+            >
+              a.n. {method.nama_pemilik_rekening ?? "-"}
+            </Typography>
+          ) : null}
+        </Box>
       </Stack>
 
       <FormControlLabel
@@ -126,6 +164,33 @@ export function CheckoutPaymentMethodItem({
         }
         label=""
       />
+
+      {active && isQris && qrUrl ? (
+        <Box
+          sx={{
+            gridColumn: "1 / -1",
+            display: "flex",
+            justifyContent: "center",
+            pt: 0.5,
+          }}
+        >
+          <Box
+            component="img"
+            alt={`QRIS ${method.nama_metode}`}
+            src={qrUrl}
+            loading="lazy"
+            sx={{
+              width: { xs: 148, md: 180 },
+              height: { xs: 148, md: 180 },
+              objectFit: "contain",
+              borderRadius: 3,
+              border: "1px solid var(--sr-variant)",
+              bgcolor: "white",
+              p: 1,
+            }}
+          />
+        </Box>
+      ) : null}
     </Paper>
   );
 }

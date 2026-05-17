@@ -55,7 +55,6 @@ export type OrderTimelineItem = {
   deskripsi: string;
   waktu: string;
   actor_type: "system" | "admin" | string;
-  admin_id?: number | null;
 };
 
 export type CreateOrderPayload = {
@@ -63,11 +62,16 @@ export type CreateOrderPayload = {
   no_telepon: string;
   alamat: string;
   metode_pembayaran_id: number;
-  catatan?: string;
+  catatan: string | null;
   items: Array<{
     produk_id: number;
     jumlah: number;
   }>;
+};
+
+export type TrackOrderPayload = {
+  kode_pesanan: string;
+  no_telepon: string;
 };
 
 export type UploadPaymentProofResponse = {

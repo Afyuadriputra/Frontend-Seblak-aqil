@@ -90,6 +90,7 @@ const Checkout = () => {
 
     createOrderMutation.mutate({
       ...form,
+      catatan: form.catatan.trim() ? form.catatan.trim() : null,
       metode_pembayaran_id: selectedPaymentId,
       items: items.map((item) => ({
         jumlah: item.quantity,

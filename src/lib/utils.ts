@@ -43,5 +43,5 @@ export function formatJam(value: string | null | undefined) {
 export function resolveAssetUrl(path: string | null | undefined) {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
-  return `${env.apiBaseUrl}/${path.replace(/^\/+/, "")}`;
+  return `${env.apiBaseUrl}/${path.replace(/\\/g, "/").replace(/^\/+/, "")}`;
 }
